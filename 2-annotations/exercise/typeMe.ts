@@ -1,7 +1,18 @@
+type Id = string | number;
 
-const events = [
+type Event = {
+    id: Id,
+    title: string,
+    date: string,
+    image_url?: string,
+    host_id: string | number,
+    description?: string,
+    rsvps?: { user_id: string | number}[] 
+}
+
+const events: Event[] = [
     {
-        id: "1",
+        id: '1',
         title: "Thanksgiving Potluck",
         date: "2030-11-29",
         image_url: "https://images.unsplash.com/photo-1574672280600-4accfa5b6f98?w=500",
@@ -18,12 +29,12 @@ const events = [
 ];
 
 // Should return an event object, or null if not found
-function getEventById(id) {
+function getEventById(id: Id): Event | null{
     return events.filter(e => e.id === id)[0];
 }
 
 // Should return an object with dateString & isPast 
-function getEventDate(event) {
+function getEventDate(event: Event) {
     const eventDate = new Date(event.date);
     const dateString = eventDate.toDateString();
     const isPast = eventDate < new Date();
@@ -31,8 +42,8 @@ function getEventDate(event) {
 }
 
 // Should return a string like '5 going' or '0 went'
-const getEventRsvpCount = (event) => {
-    const count = event.rsvps.length;
+const getEventRsvpCount = (event: Event): string =>{
+    const count = event.rsvps?.length || 0; // if rsvps is undefined, count will be 0
     const { isPast } = getEventDate(event);
     const text = isPast ? 'went' : 'going';
     return [count, text].join(' ');
@@ -40,13 +51,15 @@ const getEventRsvpCount = (event) => {
 
 // Should return a string with the event's title, date, and rsvps
 // (if the event exists), or the string 'Event not found' (if not)
-const getEventDetails = (eventId) => {
+const getEventDetails = (eventId: Id): string => {
     const event = getEventById(eventId);
     if (event) {
         const { dateString } = getEventDate(event);
         const eventRsvps = getEventRsvpCount(event);
         return `${event.title} on ${dateString}: ${eventRsvps}`;
     };
+
+    return 'Event not found';
 }
 
 function test() {
@@ -59,7 +72,7 @@ function test() {
         expected: `${events[1].title} on ${new Date(events[1].date).toDateString()}: 0 going`,
     },
     {
-        actual: getEventDetails(404),
+        actual: getEventDetails('404'),
         expected: 'Event not found',
     }];
 
